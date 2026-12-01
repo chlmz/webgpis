@@ -1,0 +1,267 @@
+:root {
+  color-scheme: dark;
+  --ink: #1c2430;
+  --paper: #f3ecd7;
+  --paper-2: #e7dcc0;
+  --indigo: rgba(8, 16, 38, 0.78);
+  --cream: #f6f1e4;
+  --gold: #f0c14a;
+  --line: rgba(28, 36, 48, 0.16);
+  font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #071433;
+  color: var(--cream);
+}
+
+button, input { font: inherit; }
+
+button {
+  border: 0;
+  background: #16284d;
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+button:hover { background: #213868; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#view, #view canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(4, 10, 28, 0.42) 100%);
+}
+
+#top {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+#top h1, .journal-head h2, #intro h2, #card h2 {
+  font-family: Palatino, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+#top h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.eyebrow, .kicker {
+  margin: 0 0 0.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  color: var(--gold);
+}
+
+.sub, .en, .sci {
+  margin: 0.15rem 0 0;
+  color: rgba(246, 241, 228, 0.78);
+  font-size: 0.86rem;
+}
+
+#top-actions {
+  pointer-events: auto;
+  text-align: right;
+  background: var(--indigo);
+  border-radius: 16px;
+  padding: 0.7rem 0.8rem 0.75rem;
+}
+
+#count {
+  margin: 0;
+  font-size: 1.35rem;
+  font-family: Palatino, Georgia, serif;
+}
+
+#who { margin: 0.1rem 0 0.45rem; color: rgba(246, 241, 228, 0.8); }
+
+.buttons { display: flex; gap: 0.35rem; justify-content: flex-end; flex-wrap: wrap; }
+
+#hint, #near {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+#hint {
+  bottom: 16px;
+  width: min(720px, calc(100% - 300px));
+  color: rgba(246, 241, 228, 0.82);
+  font-size: 0.82rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+#near {
+  bottom: 42px;
+  background: var(--indigo);
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  max-width: min(520px, calc(100% - 280px));
+}
+
+#card, #intro, #journal {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+}
+
+#card .en, #intro .en, #journal p, .sci { color: #5c5348; }
+
+#card {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 320px));
+  padding: 0.9rem 1rem 1rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+#card h2 { margin: 0; font-size: 1.55rem; }
+#card .kicker { color: #8a5a12; }
+#card-fact { margin: 0.55rem 0 0; line-height: 1.35; }
+#card .sci { font-style: italic; font-size: 0.82rem; }
+#card-dismiss { margin-top: 0.75rem; background: var(--ink); color: var(--paper); }
+
+#intro {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -46%);
+  width: min(520px, calc(100% - 32px));
+  padding: 1.2rem 1.25rem 1.15rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+#intro h2 { margin: 0 0 0.45rem; font-size: 1.8rem; line-height: 1.05; }
+#intro p { line-height: 1.4; margin: 0.45rem 0; }
+#start {
+  margin-top: 0.4rem;
+  background: #1d4e86;
+  color: white;
+  padding: 0.7rem 1rem;
+  font-size: 1.05rem;
+}
+
+#journal {
+  position: fixed;
+  top: 86px;
+  right: 14px;
+  width: min(380px, calc(100% - 28px));
+  max-height: calc(100% - 110px);
+  overflow: auto;
+  padding: 0.9rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.journal-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.journal-head h2 { margin: 0; font-size: 1.4rem; color: var(--ink); }
+.journal-head p { margin: 0.15rem 0 0; }
+#close-journal, #reset-journal { background: var(--ink); color: var(--paper); }
+#reset-journal { margin-top: 0.6rem; background: transparent; color: #6a5344; padding-left: 0; }
+
+.note {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  display: block;
+}
+
+.note strong { display: block; font-size: 1rem; }
+.note span { display: block; color: #5c5348; font-size: 0.86rem; margin-top: 0.12rem; }
+.note.found strong { color: #1d4e86; }
+
+#minimap {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 168px;
+  height: 168px;
+  border-radius: 18px;
+  background: #102418;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+#pad {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  grid-template-columns: 44px 44px 44px;
+  grid-template-rows: 44px 44px 44px;
+}
+
+#pad button {
+  padding: 0;
+  border-radius: 12px;
+  background: var(--indigo);
+  font-size: 1.2rem;
+}
+
+#pad button[data-k="arrowup"] { grid-column: 2; grid-row: 1; }
+#pad button[data-k="arrowleft"] { grid-column: 1; grid-row: 2; }
+#pad button[data-k="arrowdown"] { grid-column: 2; grid-row: 3; }
+#pad button[data-k="arrowright"] { grid-column: 3; grid-row: 2; }
+#btn-run { grid-column: 3; grid-row: 3; font-size: 0.72rem; }
+#btn-run.on { background: #8a5a12; color: white; }
+
+#error {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  background: #3a1020;
+  color: white;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 800px) {
+  #top { flex-direction: column; }
+  #top-actions { text-align: left; }
+  .buttons { justify-content: flex-start; }
+  #hint { display: none; }
+  #card, #near { width: calc(100% - 28px); left: 14px; transform: none; }
+  #minimap { width: 112px; height: 112px; }
+  #journal { top: auto; bottom: 14px; max-height: 55%; }
+}

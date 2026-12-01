@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Noite estrelada no povoado</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="view"></div>
+  <div id="vignette"></div>
+
+  <header id="top">
+    <div>
+      <p class="eyebrow">Primeiro lugar</p>
+      <h1>Noite estrelada no povoado</h1>
+      <p class="sub">Starry night in the town · Sul do Brasil</p>
+    </div>
+    <div id="top-actions">
+      <p id="count" aria-live="polite">0 de 12</p>
+      <p id="who">Você é a Lia</p>
+      <div class="buttons">
+        <button type="button" id="btn-clothes">Roupa</button>
+        <button type="button" id="btn-journal">Caderno</button>
+        <button type="button" id="btn-sound" aria-pressed="false">Som</button>
+      </div>
+    </div>
+  </header>
+
+  <p id="near" hidden></p>
+  <p id="hint">WASD ou setas para andar · arraste o mouse para olhar · Shift corre · C troca de roupa · J abre o caderno</p>
+
+  <aside id="card" hidden>
+    <p class="kicker" id="card-kicker"></p>
+    <h2 id="card-title"></h2>
+    <p class="en" id="card-en"></p>
+    <p class="sci" id="card-sci"></p>
+    <p id="card-fact"></p>
+    <p class="en" id="card-fact-en"></p>
+    <button type="button" id="card-dismiss" hidden>Continuar andando</button>
+  </aside>
+
+  <aside id="journal" hidden>
+    <div class="journal-head">
+      <div>
+        <h2>Caderno de campo</h2>
+        <p>Field notes from the starry town</p>
+      </div>
+      <button type="button" id="close-journal">Fechar</button>
+    </div>
+    <div id="journal-list"></div>
+    <button type="button" id="reset-journal">Apagar o caderno</button>
+  </aside>
+
+  <canvas id="minimap" width="168" height="168" aria-label="Mapa do povoado"></canvas>
+
+  <div id="pad" aria-hidden="true">
+    <button type="button" data-k="arrowup" aria-label="Andar para a frente">↑</button>
+    <button type="button" data-k="arrowleft" aria-label="Andar à esquerda">←</button>
+    <button type="button" data-k="arrowdown" aria-label="Andar para trás">↓</button>
+    <button type="button" data-k="arrowright" aria-label="Andar à direita">→</button>
+    <button type="button" id="btn-run" aria-label="Correr">Corre</button>
+  </div>
+
+  <section id="intro">
+    <p class="eyebrow">Dentro do quadro</p>
+    <h2>Noite estrelada no povoado</h2>
+    <p>Você é uma criança pequena dentro da pintura. A noite chegou, as janelas estão acesas, e os animais do Sul saíram para a rua, o rio e as árvores.</p>
+    <p class="en">You are a small child inside the painting. Night has fallen, the windows are warm, and the animals of southern Brazil are out — in the grass, the river, and the trees.</p>
+    <p>Ande perto de cada um. O caderno guarda o que você encontrar. Se olhar para trás, o quadro ainda está no caminho.</p>
+    <button type="button" id="start">Começar a andar</button>
+  </section>
+
+  <p id="error" hidden></p>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

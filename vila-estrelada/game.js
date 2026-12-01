@@ -1738,6 +1738,11 @@ function ensureAudio() {
   const master = ctx.createGain();
   master.gain.value = 1;
   master.connect(ctx.destination);
+
+  const musicBus = ctx.createGain();
+  musicBus.gain.value = 0.0001;
+  musicBus.connect(master);
+
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
@@ -1749,19 +1754,114 @@ function ensureAudio() {
   filter.frequency.value = 4600;
   filter.Q.value = 9;
   const gain = ctx.createGain();
-  gain.gain.value = 0.012;
+  gain.gain.value = 0.008;
   noise.connect(filter);
   filter.connect(gain);
   gain.connect(master);
   noise.start();
-  state.audio = { ctx, master };
+
+  startNightMusic(ctx, musicBus);
+  const now = ctx.currentTime;
+  musicBus.gain.setValueAtTime(0.0001, now);
+  musicBus.gain.exponentialRampToValueAtTime(0.42, now + 3.2);
+
+  state.audio = { ctx, master, musicBus };
   ctx.resume();
+}
+
+/** Soft looping night lullaby (original Web Audio score — no external track). */
+function startNightMusic(ctx, dest) {
+  const pad = ctx.createGain();
+  pad.gain.value = 0.22;
+  pad.connect(dest);
+
+  const melody = ctx.createGain();
+  melody.gain.value = 0.55;
+  melody.connect(dest);
+
+  [[110, 0.045], [164.81, 0.028], [220, 0.018]].forEach(([freq, level], index) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = index === 0 ? "sine" : "triangle";
+    osc.frequency.value = freq;
+    gain.gain.value = level;
+    osc.connect(gain);
+    gain.connect(pad);
+    osc.start();
+  });
+
+  const chords = [
+    [220.0, 261.63, 329.63],
+    [196.0, 246.94, 293.66],
+    [174.61, 220.0, 261.63],
+    [164.81, 207.65, 246.94],
+  ];
+  const tune = [
+    440.0, 523.25, 659.25, 587.33,
+    523.25, 440.0, 392.0, 440.0,
+    523.25, 587.33, 659.25, 784.0,
+    659.25, 523.25, 493.88, 440.0,
+  ];
+
+  let chordIndex = 0;
+  let noteIndex = 0;
+  let nextChord = ctx.currentTime + 0.4;
+  let nextNote = ctx.currentTime + 1.6;
+
+  const tick = () => {
+    if (!state.audio || state.audio.ctx !== ctx) return;
+    const t = ctx.currentTime;
+    if (t >= nextChord) {
+      const chord = chords[chordIndex % chords.length];
+      chordIndex += 1;
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const start = nextChord + i * 0.04;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.035, start + 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 7.4);
+        osc.connect(gain);
+        gain.connect(pad);
+        osc.start(start);
+        osc.stop(start + 7.6);
+      });
+      nextChord += 6.4;
+    }
+    if (t >= nextNote) {
+      const freq = tune[noteIndex % tune.length];
+      noteIndex += 1;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const start = Math.max(nextNote, t + 0.01);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.045, start + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.35);
+      osc.connect(gain);
+      gain.connect(melody);
+      osc.start(start);
+      osc.stop(start + 1.45);
+      nextNote += noteIndex % 4 === 0 ? 2.05 : 1.15;
+    }
+    state.audio.musicTimer = window.setTimeout(tick, 180);
+  };
+  tick();
 }
 
 function chime() {
   if (!state.audio || state.muted) return;
-  const { ctx, master } = state.audio;
+  const { ctx, master, musicBus } = state.audio;
   const now = ctx.currentTime;
+  if (musicBus) {
+    musicBus.gain.cancelScheduledValues(now);
+    musicBus.gain.setValueAtTime(Math.max(musicBus.gain.value, 0.0001), now);
+    musicBus.gain.linearRampToValueAtTime(0.18, now + 0.05);
+    musicBus.gain.linearRampToValueAtTime(0.42, now + 1.2);
+  }
   [523.25, 659.25, 783.99].forEach((freq, index) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -1782,7 +1882,10 @@ function toggleMute() {
   state.muted = !state.muted;
   localStorage.setItem(MUTE_KEY, state.muted ? "1" : "0");
   if (!state.muted) ensureAudio();
-  if (state.audio) state.audio.master.gain.value = state.muted ? 0 : 1;
+  if (state.audio) {
+    state.audio.master.gain.value = state.muted ? 0 : 1;
+    if (!state.muted) state.audio.ctx.resume();
+  }
   applyMuteLabel();
 }
 

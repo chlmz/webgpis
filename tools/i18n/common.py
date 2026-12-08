@@ -15,7 +15,8 @@ def pages():
     out = []
     for f in sorted(glob.glob(os.path.join(ROOT, '**', 'index.html'), recursive=True)):
         rel = os.path.relpath(f, ROOT)
-        if rel.startswith(('.claude', 'en' + os.sep, 'tools')):
+        if rel.startswith(('.claude', 'en' + os.sep, 'tools',
+                           'vila-estrelada' + os.sep)):
             continue
         out.append(rel)
     return out

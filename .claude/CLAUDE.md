@@ -16,7 +16,7 @@ Para ver el sitio localmente:
 
 ```bash
 cd ~/webgpis-redesign
-git pull origin redesign-moderno
+git checkout main && git pull origin main
 python3 -m http.server 8000 &
 sleep 2 && open "http://localhost:8000"
 # Para parar el servidor: kill %1
@@ -60,7 +60,7 @@ sleep 2 && open "http://localhost:8000"
 - Logo de la Coorte: pedir el original en vectores; hoy se usa un trazado del PNG (`logo-coorte-rg2019-marca.svg`).
 - Pesquisa con cámaras: en la trayectoria (Coorte, Famílias y franja de la home) figura como "Agora" porque falta la fecha de inicio del campo; pedirla y reemplazar.
 - Biblioteca en Drive: falta subir a mano los MP4, las fotos y las fuentes de los vídeos (herramientas de Drive no suben archivos pesados) y compartir `01 Enviar aqui` con el equipo como Editor, solo con correos concretos.
-- Ramas: solo `main`, `redesign-moderno`, `legacy` y `referencia-profesional` tienen uso; el resto se borra con el bloque de la entrada 14 del README (desde la nube no se puede: 403).
+- Ramas: cada encargo nuevo parte de `main` actualizado en una rama específica. `redesign-moderno` se conserva intacta para recuperar selectivamente sus mejoras editoriales. El procedimiento anterior de publicación por avance limpio sigue suspendido mientras exista divergencia; ver `README.md`, sección «Ramas».
 - Formulario o cuestionario de actualización de registro: pendiente de decidir plataforma (propuesta: encuesta REDCap institucional, con aprobación del CEP). Mientras tanto, "Atualizar meu cadastro" abre WhatsApp con mensaje listo.
 - Fotos: todas las de `assets/images` fueron hechas con autorización explícita de las madres y hay permiso de uso (confirmado oct/2026). El aviso es obligatorio junto a cada foto con personas (ver "Autorización de imagen").
 
@@ -69,7 +69,7 @@ sleep 2 && open "http://localhost:8000"
 ## README e historia del proyecto
 
 - `README.md` (raíz) es el registro vivo del proyecto: qué es el sitio, cómo se trabaja y **cómo llegamos hasta aquí**. Leerlo al empezar una sesión nueva.
-- **Entrega y mantenimiento:** al cerrar una sesión de implementación o un hito, entregar fecha, rama, SHA, PR cuando exista, cambios y motivos, pruebas y pendientes. Un revisor distinto del implementador verifica el cambio. El agente independiente de gobernanza documental contrasta la evidencia y actualiza «Historia», lo probado y rechazado, los pendientes y los cambios de estructura o flujo cuando corresponda. Los roles dependen del encargo y pueden desempeñarse desde Codex, Claude o Cursor. Consultar la regla común en «Cómo mantener este README».
+- **Entrega y mantenimiento:** al cerrar una sesión de implementación o un hito, entregar fecha, rama, SHA, PR cuando exista, cambios y motivos, pruebas y pendientes. Un revisor distinto del implementador verifica el cambio. Quien actúa como implementador no actualiza automáticamente el README histórico ni las bitácoras. Sí prepara la documentación técnica necesaria para implementar y verificar el cambio que se le haya encargado. El agente independiente de gobernanza documental contrasta la evidencia y actualiza «Historia», lo probado y rechazado, los pendientes y los cambios de estructura o flujo cuando corresponda. Los roles dependen del encargo y pueden desempeñarse desde Codex, Claude o Cursor. Consultar la regla común en «Cómo mantener este README».
 - `.claude/base/` es la base de conocimiento (capturas por hito, demos, diccionario REDCap, scripts de QA); índice en `.claude/base/LEEME.md`. Guardar ahí capturas o demos nuevas que valga la pena conservar (JPEG reducido, sin bibliotecas de terceros) y registrarlas en el índice.
 - **El repositorio es público.** Ni el README ni nada dentro de `.claude/` puede contener las reglas confidenciales del contenido (personas excluidas, candidaturas en revisión, nombres internos de subproyectos, financiamientos). Esas reglas se piden al responsable del sitio y se aplican sin escribirlas en el repo.
 

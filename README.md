@@ -115,7 +115,7 @@ Los bloques son para macOS (zsh). La copia local está en `~/webgpis-redesign`.
 
 ```bash
 cd ~/webgpis-redesign
-git pull origin redesign-moderno
+git checkout main && git pull origin main
 python3 -m http.server 8000 &
 sleep 2 && open "http://localhost:8000"
 # Para parar el servidor: kill %1
@@ -123,14 +123,14 @@ sleep 2 && open "http://localhost:8000"
 
 ### Ramas
 
-- `redesign-moderno` — rama de trabajo.
+- `redesign-moderno` — rama histórica divergente que se conserva intacta para una futura recuperación selectiva de mejoras editoriales.
 - `main` — rama de publicación. Todo cambio propuesto se revisa contra su estado vigente antes de integrarse.
 - `legacy` — el sitio anterior al rediseño (commit `54e3537`).
 - `referencia-profesional` — el sitio de referencia hecho por un profesional, del que se tomaron patrones.
 
-Solo estas cuatro ramas tienen uso. Las demás ya estaban fusionadas en `main` y se borran con el bloque de limpieza de la entrada 14 de la Historia. La de instrucciones de Codex, la única con un commit propio (un `AGENTS.md` reemplazado por `.claude/CLAUDE.md`), queda guardada como etiqueta `archivo/codex-instrucciones`.
+Estas ramas documentan estados anteriores y referencias del proyecto. La entrada 14 de la Historia describe una limpieza de ramas propuesta entonces; no constituye una instrucción vigente para eliminar ramas. La antigua rama de instrucciones de Codex quedó guardada como etiqueta `archivo/codex-instrucciones`.
 
-El procedimiento anterior de publicación por avance limpio desde `redesign-moderno` está suspendido: la rama tiene un commit propio y diverge de `main`. Antes de publicar, verificar ambas puntas en GitHub, resolver la divergencia mediante un cambio revisado y definir el procedimiento vigente. No ejecutar `git merge --ff-only redesign-moderno` sobre `main` mientras persista esa divergencia.
+Para cada encargo nuevo, partir de `main` actualizado y crear una rama específica. El procedimiento anterior de publicación por avance limpio desde `redesign-moderno` está suspendido: la rama tiene un commit propio y diverge de `main`. Antes de publicar, verificar ambas puntas en GitHub, resolver la divergencia mediante un cambio revisado y definir el procedimiento vigente. No ejecutar `git merge --ff-only redesign-moderno` sobre `main` mientras persista esa divergencia.
 
 Si algo no gustó, se deshace con `git revert <commit>`; nunca reescribiendo el historial.
 
@@ -302,16 +302,7 @@ Sitio institucional con home de tarjetas, páginas de las líneas de pesquisa, e
 - **Trayectoria** (`88ea0d6`): la pesquisa con cámaras entra como último paso, "Agora · Pesquisa com câmeras", en la trayectoria de la Coorte (con enlace a Visão em primeira pessoa & IA) y en la de `/familias/`. La franja de la home suma una columna "Agora · Câmeras" (pasa de 7 a 8 columnas). Se usa "Agora" y no un año porque la fecha de inicio del campo no está registrada.
 - **Noticia** (`88ea0d6`): "Começou o trabalho de campo da pesquisa com câmeras" en `/novidades/` (cómo funciona, hecha con las familias, autorización, enlaces), también primera en el resumen de la home. Se decidió publicarla porque es un hito concreto y reciente, relevante para las familias, y Novidades tenía una sola noticia.
 - **Limpieza** (`4a64798`): se borraron las reglas CSS que solo apuntaban a clases que ninguna página usa (grilla antigua de la home, teaser de impacto, etiquetas de estado rechazadas, filas numeradas, bloques viejos de Equipe y del pie): 128 KB → 116 KB, con 34 capturas de página completa (17 páginas, escritorio y celular) idénticas píxel a píxel antes y después. Salieron también un PNG de marca de agua de la Coorte sin uso, un SVG de UCSUR sin uso, un script de QA desactualizado (`tools/qa/structural-check.cjs`) y la caché de Python que estaba versionada; se agregó `.gitignore`.
-- **Ramas:** el proxy del entorno en la nube no permite borrar ramas ni subir etiquetas (403), así que la limpieza de ramas se hace desde la copia local:
-
-  ```bash
-  cd ~/webgpis-redesign
-  git fetch origin --prune
-  git tag -a archivo/codex-instrucciones origin/chore/codex-project-instructions -m "Archivo: AGENTS.md de Codex, reemplazado por .claude/CLAUDE.md"
-  git push origin archivo/codex-instrucciones
-  git push origin --delete chore/codex-project-instructions feat/dados-colaboracao feat/publicacoes-sitemap fix/network-map-geography fix/social-metadata prueba-novidades prueba-referencia redesign-home-linhas-de-pesquisa
-  git branch -D prueba-novidades prueba-referencia 2>/dev/null; git branch -a
-  ```
+- **Ramas:** se propuso entonces una limpieza desde la copia local porque el entorno en la nube devolvía 403. Ese procedimiento histórico queda sustituido por el estado vigente descrito en «Ramas».
 
 - **Biblioteca de divulgación:** se pensó primero como un repositorio de GitHub, pero se decidió llevarla al Google Drive del responsable del sitio: carpeta **"GPIS — Biblioteca"** (privada; buscarla por ese título con el conector de Drive; el enlace no se escribe aquí porque el repositorio es público). Ahí van las fotos aprobadas del equipo, las oficinas y el campo, las figuras, los vídeos y posts ya hechos, los logos, los textos y las fuentes para rehacer los vídeos. La carpeta `01 Enviar aqui (por revisar)` es donde todo el grupo sube fotos; nada de ahí se usa sin revisión y sin confirmar la autorización de las madres (hay una planilla "Registro de lotes de fotos" y un `00 LEIA PRIMEIRO` con las reglas). La herramienta `ferramentas/fazer-video.js` (HTML → MP4, probada: reproduce el vídeo publicado cuadro por cuadro) y los modelos de cada vídeo viven en la carpeta `08 Fontes dos vídeos`. El repositorio `gpis-biblioteca` ya no se usa.
 
@@ -346,7 +337,7 @@ Sitio institucional con home de tarjetas, páginas de las líneas de pesquisa, e
 - Logo de la Coorte en vectores (original): hoy se usa un trazado del PNG. En la carpeta compartida "Documentos Coorte de Nascimentos de RG 2019" del Drive hay un "Logo Coorte alta definição.pdf" que probablemente lo resuelve.
 - Novidades: falta el enlace a la fuente oficial del anuncio del resultado del Prêmio Pepe Mujica (no hay una página pública de resultados todavía).
 - Pesquisa con cámaras: falta la fecha (mes/año) de inicio del trabajo de campo; mientras tanto la trayectoria dice "Agora".
-- Ramas: correr el bloque de limpieza de la entrada 14 desde la copia local.
+- Ramas: resolver por revisión el destino del commit editorial exclusivo de `redesign-moderno` antes de definir un nuevo procedimiento de publicación. Conservar esa rama intacta.
 - Vídeos y leyendas de Instagram: las leyendas y el cuadro final de los 4 vídeos decían que las imágenes de IA "não mostram participantes reais". Las leyendas ya están corregidas en el Drive y los vídeos se regeneraron en el paquete `para-arrastrar-ao-drive` del 31/oct (usar ese, no el del 30/oct). Si algún vídeo ya se publicó, reemplazarlo y corregir la leyenda en Instagram.
 - Biblioteca en Drive: subir a mano los MP4, las fotos y las fuentes de los vídeos (el zip `para-arrastrar-ao-drive` del 31/oct trae todo ordenado, con los vídeos ya corregidos) y compartir `01 Enviar aqui` con el equipo como Editor, solo con correos concretos.
 

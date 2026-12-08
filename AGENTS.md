@@ -1,6 +1,6 @@
-# Instrucciones para Codex
+# Instrucciones para los agentes del proyecto
 
-Lee y conserva las instrucciones vigentes de `.claude/CLAUDE.md` y `README.md`. Este archivo añade reglas para la entrega de Codex. El reparto de responsabilidades documentales está en `README.md`, sección «Cómo mantener este README», y se aplica a cualquier plataforma según el encargo.
+Lee y conserva las instrucciones vigentes de `.claude/CLAUDE.md` y `README.md`. Este archivo añade reglas para la entrega de quien actúe en el proyecto. El reparto de responsabilidades documentales está en `README.md`, sección «Cómo mantener este README», y se aplica a cualquier plataforma según el encargo.
 
 ## Entrega al finalizar cada tarea
 

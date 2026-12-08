@@ -326,7 +326,15 @@ Sitio institucional con home de tarjetas, páginas de las líneas de pesquisa, e
 
 - Se corrigió la afiliación de Christian Loret de Mola Zanatti a Universidade Federal do Rio Grande (FURG), según su confirmación, y se regeneró la versión inglesa. Rafaela Costa Martins y Cauane Blumenberg quedaron afiliados solo a Causale Consultoria; los demás integrantes del equipo nacional, a Universidade Federal do Rio Grande (FURG), según confirmación del responsable. También se retiró de la página Rede la frase que atribuía a Christian una afiliación al CHANGE, en portugués e inglés.
 
-<!-- Agregar aquí la próxima etapa: "### 16. Título (fecha)" con los commits principales y qué cambió. -->
+### 17. Gobernanza, generación bilingüe y CTA de las líneas (8/dic/2026)
+
+- **Gobernanza** ([PR #4](https://github.com/chlmz/webgpis/pull/4), merge `2df313c`): se aclararon el trabajo desde `main` actualizado y los papeles de implementación, revisión independiente y mantenimiento documental.
+- **Primer intento editorial** ([PR #5](https://github.com/chlmz/webgpis/pull/5)): quedó cerrado sin merge. Además de las cuatro CTA, su cambio de una traducción compartida alcanzaba otras páginas inglesas. Lo sustituyó un lote limitado a las cuatro líneas.
+- **Generación bilingüe** ([PR #6](https://github.com/chlmz/webgpis/pull/6), merge `4f6df42`): `vila-estrelada/` es un juego autónomo y salió del listado de páginas que procesan `extract.py` y `build.py`. El PR documenta la ejecución directa de ambos scripts y la generación reproducible de 17 páginas inglesas, sin alterar el juego ni las páginas inglesas ya versionadas. La extracción todavía elimina seis claves huérfanas preexistentes del diccionario; su limpieza quedó fuera del PR.
+- **Cuatro CTA bilingües** ([PR #7](https://github.com/chlmz/webgpis/pull/7), merge `7398257`): las cuatro líneas invitan a propuestas de análisis, colaboraciones y estudiantes con «Quer trabalhar nesta linha?» y «Escrever para a coordenação», y sus equivalentes en inglés. Se conservaron los destinatarios y asuntos `mailto:`; la traducción compartida «Explore the project →» no cambió. El PR documenta extracción directa (898 cadenas, 125 sin traducción), generación directa y reproducible de 17 páginas, y comprobaciones de las ocho páginas de las líneas a 1440 y 390 px.
+- **Publicación:** [GitHub Pages completó correctamente](https://github.com/chlmz/webgpis/actions/runs/48182524278) el build y despliegue del merge `7398257fbf502403fff98e4b49295fef6bcb1f1d`. Este resultado no sustituye la comprobación directa de las páginas servidas al público, que sigue pendiente.
+
+<!-- Agregar aquí la próxima etapa: "### 18. Título (fecha)" con los commits principales y qué cambió. -->
 
 ## Pendiente
 
@@ -337,7 +345,9 @@ Sitio institucional con home de tarjetas, páginas de las líneas de pesquisa, e
 - Logo de la Coorte en vectores (original): hoy se usa un trazado del PNG. En la carpeta compartida "Documentos Coorte de Nascimentos de RG 2019" del Drive hay un "Logo Coorte alta definição.pdf" que probablemente lo resuelve.
 - Novidades: falta el enlace a la fuente oficial del anuncio del resultado del Prêmio Pepe Mujica (no hay una página pública de resultados todavía).
 - Pesquisa con cámaras: falta la fecha (mes/año) de inicio del trabajo de campo; mientras tanto la trayectoria dice "Agora".
-- Ramas: resolver por revisión el destino del commit editorial exclusivo de `redesign-moderno` antes de definir un nuevo procedimiento de publicación. Conservar esa rama intacta.
+- Ramas: se recuperó selectivamente el primer lote de CTA de `redesign-moderno`; sus demás cambios editoriales siguen pendientes de revisión propia. Conservar esa rama intacta y mantener suspendido el antiguo procedimiento de publicación por avance limpio mientras persista la divergencia.
+- Internacionalización: revisar por separado la eliminación de seis claves huérfanas preexistentes de `tools/i18n/en.json` que hace `extract.py`; no formó parte de los PR #6 ni #7.
+- Publicación: comprobar directamente en el sitio público las cuatro CTA en portugués e inglés después del despliegue de `7398257`; el workflow de Pages terminó correctamente, pero no acredita por sí solo el contenido servido al visitante.
 - Vídeos y leyendas de Instagram: las leyendas y el cuadro final de los 4 vídeos decían que las imágenes de IA "não mostram participantes reais". Las leyendas ya están corregidas en el Drive y los vídeos se regeneraron en el paquete `para-arrastrar-ao-drive` del 31/oct (usar ese, no el del 30/oct). Si algún vídeo ya se publicó, reemplazarlo y corregir la leyenda en Instagram.
 - Biblioteca en Drive: subir a mano los MP4, las fotos y las fuentes de los vídeos (el zip `para-arrastrar-ao-drive` del 31/oct trae todo ordenado, con los vídeos ya corregidos) y compartir `01 Enviar aqui` con el equipo como Editor, solo con correos concretos.
 

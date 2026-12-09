@@ -88,6 +88,18 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   font-size: 0.86rem;
 }
 
+#back {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  pointer-events: auto;
+}
+#back:hover { color: var(--cream); }
+#back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
 #top-actions {
   pointer-events: auto;
   text-align: right;

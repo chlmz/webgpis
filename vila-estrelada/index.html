@@ -16,7 +16,10 @@
       if (window.__gpisJogoErro) return;
       window.__gpisJogoErro = true;
       var motivo = isScript ? "falha ao carregar o módulo do jogo" : String(e.message || "");
-      if (typeof window.gpisTrack === "function") window.gpisTrack("jogo-erro", { motivo: motivo.slice(0, 80) });
+      var ev = ["jogo-erro", { motivo: motivo.slice(0, 80) }];
+      // Si analytics.js aún no se ejecutó, el evento queda guardado y él lo envía al iniciar.
+      if (typeof window.gpisTrack === "function") window.gpisTrack(ev[0], ev[1]);
+      else (window.__gpisPendentes = window.__gpisPendentes || []).push(ev);
     }, true);
   </script>
   <link rel="stylesheet" href="./styles.css" />

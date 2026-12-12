@@ -32,6 +32,11 @@
     if (queue.length < 50) queue.push([name, data]);
   }
   window.gpisTrack = track;
+  // Eventos que se registraron antes de que este archivo se ejecutara (p. ej. un error
+  // temprano del juego, ver vila-estrelada/index.html): se pasan a la cola normal.
+  if (Array.isArray(window.__gpisPendentes)) {
+    window.__gpisPendentes.splice(0).forEach(function (e) { track(e[0], e[1]); });
+  }
 
   if (!valid) return;
 

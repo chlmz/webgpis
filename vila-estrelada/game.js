@@ -229,6 +229,29 @@ const state = {
   townCheer: 0,
 };
 
+// Medición agregada (Umami, sin cookies): no hace nada si la analítica no está activa.
+// Va antes de crear el renderer para poder registrar también el fallo de WebGL.
+// Nunca se envía nombre, texto ni identificador de la persona que juega.
+function track(name, data) {
+  try {
+    // gpisTrack (assets/js/analytics.js) guarda el evento hasta que cargue Umami.
+    if (typeof window.gpisTrack === "function") window.gpisTrack(name, data);
+  } catch (e) { /* la medición nunca debe romper el juego */ }
+}
+
+let errorTracked = false;
+function trackError(message) {
+  if (errorTracked) return;
+  errorTracked = true;
+  track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
+}
+
+window.addEventListener("error", (event) => {
+  trackError(event.message);
+  errorEl.hidden = false;
+  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
+});
+
 const matCache = new Map();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -2064,21 +2087,6 @@ function mulberry32(seed) {
   };
 }
 
-// Medición agregada (Umami, sin cookies): no hace nada si el script de analítica no está cargado.
-// Nunca se envía nombre, texto ni identificador de la persona que juega.
-function track(name, data) {
-  try {
-    if (window.umami && typeof window.umami.track === "function") window.umami.track(name, data);
-  } catch (e) { /* la medición nunca debe romper el juego */ }
-}
-
-let errorTracked = false;
-function trackError(message) {
-  if (errorTracked) return;
-  errorTracked = true;
-  track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
-}
-
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -2093,12 +2101,6 @@ function resize() {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
-
-window.addEventListener("error", (event) => {
-  trackError(event.message);
-  errorEl.hidden = false;
-  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
-});
 
 function boot() {
   try {

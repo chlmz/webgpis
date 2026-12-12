@@ -16,7 +16,24 @@
   var SCRIPT_SRC = 'https://cloud.umami.is/script.js';
   var DOMAINS = 'gpisresearch.org,www.gpisresearch.org'; // no contar localhost ni previews
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID)) return;
+  var valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID);
+
+  // window.gpisTrack(nombre, datos): API única para medir eventos (también la usa el juego).
+  // Guarda los eventos hasta que el script de Umami termine de cargar y no bloquea nada.
+  // Si la analítica está desactivada o bloqueada, no hace nada.
+  var queue = [];
+  var ready = false;
+  function send(name, data) {
+    if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data);
+  }
+  function track(name, data) {
+    if (!valid) return;
+    if (ready) { send(name, data); return; }
+    if (queue.length < 50) queue.push([name, data]);
+  }
+  window.gpisTrack = track;
+
+  if (!valid) return;
 
   var s = document.createElement('script');
   s.defer = true;
@@ -24,15 +41,13 @@
   s.setAttribute('data-website-id', WEBSITE_ID);
   s.setAttribute('data-domains', DOMAINS);
   s.setAttribute('data-do-not-track', 'true'); // respeta la señal "No rastrear" del navegador
+  s.addEventListener('load', function () {
+    ready = true;
+    queue.splice(0).forEach(function (e) { send(e[0], e[1]); });
+  });
   document.head.appendChild(s);
 
   var DOWNLOAD = /\.(pdf|docx?|xlsx?|pptx?|csv|zip|rar|7z|mp4|mov|mp3|do|dta|rdata)$/i;
-
-  function track(name, data) {
-    if (window.umami && typeof window.umami.track === 'function') {
-      window.umami.track(name, data);
-    }
-  }
 
   function isHost(host, domain) {
     return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;

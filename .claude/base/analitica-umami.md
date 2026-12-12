@@ -33,6 +33,8 @@ Medición agregada de visitas. Sin cookies, sin banner, sin publicidad y sin seg
 
 Ninguno envía nombre, texto ni identificador. El origen de cada visita (red social, enlace, etiqueta UTM) sale de la página vista de `/vila-estrelada/`. Si se comparte el juego en una red, usar el enlace con UTM, por ejemplo `https://gpisresearch.org/vila-estrelada/?utm_source=instagram&utm_medium=story&utm_campaign=noite_estrelada`.
 
+`assets/js/analytics.js` expone `window.gpisTrack(nombre, datos)`: guarda los eventos (hasta 50) si Umami aún no cargó y los envía cuando llega; si la analítica está desactivada o bloqueada no hace nada. El juego lo usa y registra sus errores antes de crear el renderer, así que también cuenta el fallo por falta de WebGL.
+
 Cada evento lleva solo la página donde ocurrió. Nunca se envía el texto del mensaje de WhatsApp ni parámetros de la URL.
 
 Cada evento cuenta para el tope mensual del plan gratuito (a confirmar en el panel; las fuentes consultadas indican 100 mil eventos al mes).

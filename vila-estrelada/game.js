@@ -249,6 +249,10 @@ function trackError(message) {
 
 window.addEventListener("error", (event) => {
   trackError(event.message);
+  if (!window.__gpisJogoAberto && typeof window.__gpisAviso === "function") {
+    window.__gpisAviso();
+    return;
+  }
   errorEl.hidden = false;
   errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
 });
@@ -2115,13 +2119,17 @@ function boot() {
     updateCamera(1 / 60);
     skyRig.position.copy(camera.position);
     renderer.render(scene, camera);
+    window.__gpisJogoAberto = true;
     track("jogo-carregou");
     requestAnimationFrame(loop);
   } catch (error) {
     console.error(error);
     trackError(error && error.message);
-    errorEl.hidden = false;
-    errorEl.textContent = error && error.stack ? error.stack : String(error);
+    if (typeof window.__gpisAviso === "function") window.__gpisAviso();
+    else {
+      errorEl.hidden = false;
+      errorEl.textContent = error && error.stack ? error.stack : String(error);
+    }
   }
 }
 

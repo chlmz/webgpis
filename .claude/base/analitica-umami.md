@@ -68,3 +68,7 @@ Umami Cloud: **Websites → (sitio) → Edit → Share URL**, activar el interru
 - Región donde Umami guarda los datos (las fuentes consultadas no la indican).
 - Tope mensual de eventos y retención de datos del plan gratuito (las fuentes indican 6 meses).
 - Que aparezca el Share URL.
+
+## Aviso cuando el juego no abre
+
+Si el juego no consigue abrir en un aparato (sin WebGL, navegador sin *import maps* o fallo al descargar three.js), `vila-estrelada/index.html` muestra un aviso en portugués e inglés («Não foi possível abrir o jogo neste navegador…») y desactiva el botón «Começar a andar». El aviso solo sale si el juego aún no había abierto; una vez abierto, un error posterior no lo muestra. Es el mismo caso que cuenta el evento `jogo-erro`.

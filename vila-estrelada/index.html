@@ -9,10 +9,23 @@
     // Medición agregada (sin datos personales): registra una sola vez si el juego no consigue
     // abrir en este aparato, también cuando el módulo ni siquiera llega a ejecutarse
     // (navegador sin import maps, fallo al descargar three.js). Ver .claude/base/analitica-umami.md
+    // Aviso visible cuando el juego no abre (en lugar de dejar la pantalla vacía).
+    window.__gpisAviso = function () {
+      function show() {
+        var el = document.getElementById("error");
+        if (!el) return;
+        el.innerHTML = "Não foi possível abrir o jogo neste navegador. Tente em outro navegador (como Chrome ou Safari atualizado) ou em outro aparelho.<br><em>The game could not open in this browser. Try another browser (such as an updated Chrome or Safari) or another device.</em>";
+        el.hidden = false;
+        var start = document.getElementById("start");
+        if (start) start.disabled = true;
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+    };
     window.addEventListener("error", function (e) {
       var t = e.target;
       var isScript = t && t.tagName === "SCRIPT" && t.type === "module";
       if (t !== window && !isScript) return; // ignora imágenes u otros recursos
+      if (!window.__gpisJogoAberto) window.__gpisAviso();
       if (window.__gpisJogoErro) return;
       window.__gpisJogoErro = true;
       var motivo = isScript ? "falha ao carregar o módulo do jogo" : String(e.message || "");

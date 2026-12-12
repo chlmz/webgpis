@@ -21,6 +21,11 @@ SKIP = ('http:', 'https:', 'mailto:', 'tel:', '#', '/', 'data:', 'javascript:')
 GA_BLOCK = re.compile(
     r'    <!-- Google Analytics 4 \(gtag\).*?    <!-- /Google Analytics 4 -->\n',
     re.S)
+AN_BLOCK = re.compile(
+    r'    <!-- Analítica sin cookies \(Umami\).*?    <!-- /Analítica -->\n',
+    re.S)
+FOOT_LINK = re.compile(r' · <a class="gpis-footer__priv"[^>]*>.*?</a>', re.S)
+FOOT_COPY = re.compile(r'(<p class="gpis-footer__copy">.*?)(</p>)', re.S)
 SC_BLOCK = re.compile(
     r'    <!-- Google Search Console:.*?    -->\n',
     re.S)
@@ -35,38 +40,30 @@ def asset_prefix(rel, lang):
 
 
 def head_block(prefix):
-    """Shared head: GA4 snippet (ID lives only in assets/js/ga4.js) and Search Console placeholder."""
+    """Shared head: cookieless analytics loader (ID lives only in assets/js/analytics.js)
+    and the Search Console placeholder. Google Analytics (ga4.js) was removed in dic/2026."""
     return (
-        '    <!-- Google Analytics 4 (gtag). Measurement ID: editar solo la línea\n'
-        '         window.GPIS_GA_MEASUREMENT_ID en assets/js/ga4.js -->\n'
-        '    <script src="%sassets/js/ga4.js?v=1"></script>\n'
-        '    <script>\n'
-        '      (function () {\n'
-        '        var id = window.GPIS_GA_MEASUREMENT_ID;\n'
-        '        if (typeof id !== \'string\' || !/^G-[A-Z0-9]{10}$/.test(id) || id === \'G-XXXXXXXXXX\') return;\n'
-        '        window.dataLayer = window.dataLayer || [];\n'
-        '        function gtag(){window.dataLayer.push(arguments);}\n'
-        '        gtag(\'js\', new Date());\n'
-        '        gtag(\'config\', id, {\n'
-        '          allow_google_signals: false,\n'
-        '          allow_ad_personalization_signals: false\n'
-        '        });\n'
-        '        var s = document.createElement(\'script\');\n'
-        '        s.async = true;\n'
-        '        s.src = \'https://www.googletagmanager.com/gtag/js?id=\' +\n'
-        '          encodeURIComponent(id);\n'
-        '        document.head.appendChild(s);\n'
-        '      })();\n'
-        '    </script>\n'
-        '    <!-- /Google Analytics 4 -->\n'
+        '    <!-- Analítica sin cookies (Umami). Website ID: editar solo la línea\n'
+        '         WEBSITE_ID en assets/js/analytics.js; vacío = no carga nada -->\n'
+        '    <script src="%sassets/js/analytics.js?v=1" defer></script>\n'
+        '    <!-- /Analítica -->\n'
         '    <!-- Google Search Console: descomentar y sustituir PEGAR_TOKEN_AQUI por el token de verificación. No hay token real todavía.\n'
         '    <meta name="google-site-verification" content="PEGAR_TOKEN_AQUI">\n'
         '    -->\n'
     ) % prefix
 
 
+def footer_link(src, lang):
+    """Privacy link at the end of the footer line (root-absolute: the site is on its own domain)."""
+    src = FOOT_LINK.sub('', src)
+    href, label = ('/privacidade/', 'Privacidade') if lang == 'pt' else ('/en/privacidade/', 'Privacy')
+    link = ' · <a class="gpis-footer__priv" href="%s">%s</a>' % (href, label)
+    return FOOT_COPY.sub(lambda m: m.group(1) + link + m.group(2), src, count=1)
+
+
 def ensure_head(src, prefix):
     src = GA_BLOCK.sub('', src)
+    src = AN_BLOCK.sub('', src)
     src = SC_BLOCK.sub('', src)
     needle = '    <link rel="icon"'
     if needle not in src:
@@ -103,7 +100,7 @@ def inject(src, rel, cur, pt_href, en_href):
                       '    ' + switch(cur, pt_href, en_href) +
                       '\n                    </ul>\n                </div>\n            </div>\n        </nav>', 1)
     src = src.replace('    <link rel="canonical"', alternates(rel) + '    <link rel="canonical"', 1)
-    return ensure_head(src, asset_prefix(rel, cur))
+    return footer_link(ensure_head(src, asset_prefix(rel, cur)), cur)
 
 
 def translate(src):
@@ -152,9 +149,10 @@ def main():
         en_to_pt = '../' * (depth + 1) + (page_dir + '/' if page_dir else '')
 
         path = os.path.join(ROOT, rel)
-        src = open(path, encoding='utf-8').read()
+        raw = open(path, encoding='utf-8').read()
+        src = FOOT_LINK.sub('', raw)
         pt = inject(src, rel, 'pt', './', pt_to_en)
-        if pt != src:
+        if pt != raw:
             open(path, 'w', encoding='utf-8').write(pt)
 
         en = translate(src)
@@ -174,7 +172,7 @@ def main():
     # The custom domain publishes the project at the domain root.
     err_path = os.path.join(ROOT, '404.html')
     err = open(err_path, encoding='utf-8').read().replace('/webgpis/', '/')
-    open(err_path, 'w', encoding='utf-8').write(ensure_head(err, '/'))
+    open(err_path, 'w', encoding='utf-8').write(footer_link(ensure_head(err, '/'), 'pt'))
     print('built', count, 'English pages in /en/')
 
 

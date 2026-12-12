@@ -229,6 +229,29 @@ const state = {
   townCheer: 0,
 };
 
+// Medición agregada (Umami, sin cookies): no hace nada si la analítica no está activa.
+// Va antes de crear el renderer para poder registrar también el fallo de WebGL.
+// Nunca se envía nombre, texto ni identificador de la persona que juega.
+function track(name, data) {
+  try {
+    // gpisTrack (assets/js/analytics.js) guarda el evento hasta que cargue Umami.
+    if (typeof window.gpisTrack === "function") window.gpisTrack(name, data);
+  } catch (e) { /* la medición nunca debe romper el juego */ }
+}
+
+let errorTracked = false;
+function trackError(message) {
+  if (errorTracked) return;
+  errorTracked = true;
+  track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
+}
+
+window.addEventListener("error", (event) => {
+  trackError(event.message);
+  errorEl.hidden = false;
+  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
+});
+
 const matCache = new Map();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -316,6 +339,7 @@ renderer.domElement.addEventListener("wheel", (event) => {
 }, { passive: false });
 
 function startGame() {
+  if (!state.started) track("jogo-iniciou");
   state.started = true;
   intro.hidden = true;
   ensureAudio();
@@ -1473,7 +1497,11 @@ function spot(animal) {
   updateCount();
   renderJournal();
   chime();
-  if (win) state.townCheer = 4;
+  track("jogo-animal", { animal: animal.id, total: state.found.size });
+  if (win) {
+    state.townCheer = 4;
+    track("jogo-completo");
+  }
 }
 
 function updateCamera(dt) {
@@ -2074,11 +2102,6 @@ function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-window.addEventListener("error", (event) => {
-  errorEl.hidden = false;
-  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
-});
-
 function boot() {
   try {
     initWorld();
@@ -2091,9 +2114,11 @@ function boot() {
     updateCamera(1 / 60);
     skyRig.position.copy(camera.position);
     renderer.render(scene, camera);
+    track("jogo-carregou");
     requestAnimationFrame(loop);
   } catch (error) {
     console.error(error);
+    trackError(error && error.message);
     errorEl.hidden = false;
     errorEl.textContent = error && error.stack ? error.stack : String(error);
   }

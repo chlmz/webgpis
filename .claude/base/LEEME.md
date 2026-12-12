@@ -52,3 +52,7 @@ Scripts usados para verificar el sitio. Necesitan Node y Playwright (`npm i -g p
 - `shot-gestures.js` — captura el gesto del símbolo en cada página interna.
 - `overflow.js`, `verify.cjs` — controles auxiliares de desborde y de capturas.
 - `links.py` — revisa que ningún enlace relativo esté roto. `python3 .claude/base/qa/links.py`
+
+## `analitica-umami.md`
+
+Cómo está instalada la analítica sin cookies (Umami Cloud), los eventos que cuenta, las etiquetas UTM para las redes y cómo dar acceso de solo lectura al analista.

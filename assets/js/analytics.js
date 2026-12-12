@@ -1,7 +1,8 @@
 /* GPIS — medición de visitas agregada, sin cookies (Umami Cloud).
  *
- * Para activar: pegar el "Website ID" que da el panel de Umami en la única línea
- * de abajo. Mientras esté vacío, este archivo no carga nada ni envía nada.
+ * El "Website ID" del panel de Umami vive solo en la línea WEBSITE_ID de abajo
+ * (no es un secreto: aparece en el HTML publicado). Si se vacía, este archivo no
+ * carga nada ni envía nada.
  * El script se inserta desde tools/i18n/build.py (head_block): no editar el HTML.
  *
  * Qué se mide: páginas vistas, origen (referrer y etiquetas utm_*) y los clics
@@ -33,7 +34,11 @@
     }
   }
 
-  document.addEventListener('click', function (ev) {
+  function isHost(host, domain) {
+    return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+  }
+
+  function onLink(ev) {
     var a = ev.target.closest && ev.target.closest('a[href]');
     if (!a) return;
     var url;
@@ -42,21 +47,26 @@
 
     var page = location.pathname;
     var host = url.hostname.replace(/^www\./, '');
+    var here = location.hostname.replace(/^www\./, '');
 
     // Solo se envía la página donde estaba el clic y el destino general: nunca el
     // texto de los mensajes de WhatsApp ni parámetros de la URL.
-    if (host === 'wa.me' || host === 'api.whatsapp.com') {
+    if (isHost(host, 'wa.me') || isHost(host, 'whatsapp.com')) {
       track('clique-whatsapp', { pagina: page });
-    } else if (host === 'instagram.com') {
+    } else if (isHost(host, 'instagram.com')) {
       track('clique-instagram', { pagina: page });
-    } else if (host === 'facebook.com' || host === 'fb.com') {
+    } else if (isHost(host, 'facebook.com') || isHost(host, 'fb.com') || host === 'fb.me') {
       track('clique-facebook', { pagina: page });
-    } else if (url.hostname !== location.hostname) {
-      track('link-externo', { dominio: host, pagina: page });
     } else if (DOWNLOAD.test(url.pathname)) {
       track('download', { arquivo: url.pathname.split('/').pop(), pagina: page });
+    } else if (host !== here) {
+      track('link-externo', { dominio: host, pagina: page });
     }
-  }, true);
+  }
+
+  document.addEventListener('click', onLink, true);
+  // clic con la rueda del ratón (abrir en pestaña nueva): los navegadores lo emiten como auxclick
+  document.addEventListener('auxclick', function (ev) { if (ev.button === 1) onLink(ev); }, true);
 
   document.addEventListener('submit', function (ev) {
     var f = ev.target;

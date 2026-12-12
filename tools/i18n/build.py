@@ -43,8 +43,8 @@ def head_block(prefix):
     """Shared head: cookieless analytics loader (ID lives only in assets/js/analytics.js)
     and the Search Console placeholder. Google Analytics (ga4.js) was removed in dic/2026."""
     return (
-        '    <!-- Analítica sin cookies (Umami). Website ID: editar solo la línea\n'
-        '         WEBSITE_ID en assets/js/analytics.js; vacío = no carga nada -->\n'
+        '    <!-- Analítica sin cookies (Umami). Website ID: solo en la línea\n'
+        '         WEBSITE_ID de assets/js/analytics.js (si se vacía, no carga nada) -->\n'
         '    <script src="%sassets/js/analytics.js?v=1" defer></script>\n'
         '    <!-- /Analítica -->\n'
         '    <!-- Google Search Console: descomentar y sustituir PEGAR_TOKEN_AQUI por el token de verificación. No hay token real todavía.\n'

@@ -21,6 +21,18 @@ Medición agregada de visitas. Sin cookies, sin banner, sin publicidad y sin seg
 | `download` | clic en un archivo (pdf, doc/docx, xls/xlsx, ppt/pptx, csv, zip, mp4…) del propio sitio (propiedad `arquivo`) |
 | `envio-formulario` | envío de un formulario (hoy el sitio no tiene ninguno) |
 
+### Eventos del juego «Noite estrelada no povoado» (`vila-estrelada/game.js`)
+
+| Evento | Cuándo | Para qué sirve |
+|---|---|---|
+| `jogo-carregou` | el juego terminó de cargar y dibujó la primera imagen | si las visitas a `/vila-estrelada/` son más que los `jogo-carregou`, hay gente a la que no le funciona (p. ej. sin WebGL) |
+| `jogo-erro` | falló la carga o hubo un error (propiedad `motivo`, máx. 80 caracteres) | ver qué falla |
+| `jogo-iniciou` | pulsó «Começar a andar» | quién realmente empieza a jugar |
+| `jogo-animal` | encontró un animal (propiedades `animal` y `total`) | hasta dónde llegan |
+| `jogo-completo` | encontró los 12 animales | cuántos terminan |
+
+Ninguno envía nombre, texto ni identificador. El origen de cada visita (red social, enlace, etiqueta UTM) sale de la página vista de `/vila-estrelada/`. Si se comparte el juego en una red, usar el enlace con UTM, por ejemplo `https://gpisresearch.org/vila-estrelada/?utm_source=instagram&utm_medium=story&utm_campaign=noite_estrelada`.
+
 Cada evento lleva solo la página donde ocurrió. Nunca se envía el texto del mensaje de WhatsApp ni parámetros de la URL.
 
 Cada evento cuenta para el tope mensual del plan gratuito (a confirmar en el panel; las fuentes consultadas indican 100 mil eventos al mes).

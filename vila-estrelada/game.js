@@ -316,6 +316,7 @@ renderer.domElement.addEventListener("wheel", (event) => {
 }, { passive: false });
 
 function startGame() {
+  if (!state.started) track("jogo-iniciou");
   state.started = true;
   intro.hidden = true;
   ensureAudio();
@@ -1473,7 +1474,11 @@ function spot(animal) {
   updateCount();
   renderJournal();
   chime();
-  if (win) state.townCheer = 4;
+  track("jogo-animal", { animal: animal.id, total: state.found.size });
+  if (win) {
+    state.townCheer = 4;
+    track("jogo-completo");
+  }
 }
 
 function updateCamera(dt) {
@@ -2059,6 +2064,21 @@ function mulberry32(seed) {
   };
 }
 
+// Medición agregada (Umami, sin cookies): no hace nada si el script de analítica no está cargado.
+// Nunca se envía nombre, texto ni identificador de la persona que juega.
+function track(name, data) {
+  try {
+    if (window.umami && typeof window.umami.track === "function") window.umami.track(name, data);
+  } catch (e) { /* la medición nunca debe romper el juego */ }
+}
+
+let errorTracked = false;
+function trackError(message) {
+  if (errorTracked) return;
+  errorTracked = true;
+  track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
+}
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -2075,6 +2095,7 @@ function resize() {
 }
 
 window.addEventListener("error", (event) => {
+  trackError(event.message);
   errorEl.hidden = false;
   errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
 });
@@ -2091,9 +2112,11 @@ function boot() {
     updateCamera(1 / 60);
     skyRig.position.copy(camera.position);
     renderer.render(scene, camera);
+    track("jogo-carregou");
     requestAnimationFrame(loop);
   } catch (error) {
     console.error(error);
+    trackError(error && error.message);
     errorEl.hidden = false;
     errorEl.textContent = error && error.stack ? error.stack : String(error);
   }

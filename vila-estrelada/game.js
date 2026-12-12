@@ -229,6 +229,34 @@ const state = {
   townCheer: 0,
 };
 
+// Medición agregada (Umami, sin cookies): no hace nada si la analítica no está activa.
+// Va antes de crear el renderer para poder registrar también el fallo de WebGL.
+// Nunca se envía nombre, texto ni identificador de la persona que juega.
+function track(name, data) {
+  try {
+    // gpisTrack (assets/js/analytics.js) guarda el evento hasta que cargue Umami.
+    if (typeof window.gpisTrack === "function") window.gpisTrack(name, data);
+  } catch (e) { /* la medición nunca debe romper el juego */ }
+}
+
+// La marca es compartida con el script de index.html, que registra los errores aunque
+// el módulo no llegue a ejecutarse: así cada visita cuenta como máximo un jogo-erro.
+function trackError(message) {
+  if (window.__gpisJogoErro) return;
+  window.__gpisJogoErro = true;
+  track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
+}
+
+window.addEventListener("error", (event) => {
+  trackError(event.message);
+  if (!window.__gpisJogoAberto && typeof window.__gpisAviso === "function") {
+    window.__gpisAviso();
+    return;
+  }
+  errorEl.hidden = false;
+  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
+});
+
 const matCache = new Map();
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -316,6 +344,7 @@ renderer.domElement.addEventListener("wheel", (event) => {
 }, { passive: false });
 
 function startGame() {
+  if (!state.started) track("jogo-iniciou");
   state.started = true;
   intro.hidden = true;
   ensureAudio();
@@ -1473,7 +1502,11 @@ function spot(animal) {
   updateCount();
   renderJournal();
   chime();
-  if (win) state.townCheer = 4;
+  track("jogo-animal", { animal: animal.id, total: state.found.size });
+  if (win) {
+    state.townCheer = 4;
+    track("jogo-completo");
+  }
 }
 
 function updateCamera(dt) {
@@ -2074,11 +2107,6 @@ function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-window.addEventListener("error", (event) => {
-  errorEl.hidden = false;
-  errorEl.textContent = event.message || "Não foi possível abrir o povoado.";
-});
-
 function boot() {
   try {
     initWorld();
@@ -2091,11 +2119,17 @@ function boot() {
     updateCamera(1 / 60);
     skyRig.position.copy(camera.position);
     renderer.render(scene, camera);
+    window.__gpisJogoAberto = true;
+    track("jogo-carregou");
     requestAnimationFrame(loop);
   } catch (error) {
     console.error(error);
-    errorEl.hidden = false;
-    errorEl.textContent = error && error.stack ? error.stack : String(error);
+    trackError(error && error.message);
+    if (typeof window.__gpisAviso === "function") window.__gpisAviso();
+    else {
+      errorEl.hidden = false;
+      errorEl.textContent = error && error.stack ? error.stack : String(error);
+    }
   }
 }
 

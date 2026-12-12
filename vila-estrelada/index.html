@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Noite estrelada no povoado</title>
   <script src="../assets/js/analytics.js?v=1" defer></script>
+  <script>
+    // Medición agregada (sin datos personales): registra una sola vez si el juego no consigue
+    // abrir en este aparato, también cuando el módulo ni siquiera llega a ejecutarse
+    // (navegador sin import maps, fallo al descargar three.js). Ver .claude/base/analitica-umami.md
+    window.addEventListener("error", function (e) {
+      var t = e.target;
+      var isScript = t && t.tagName === "SCRIPT" && t.type === "module";
+      if (t !== window && !isScript) return; // ignora imágenes u otros recursos
+      if (window.__gpisJogoErro) return;
+      window.__gpisJogoErro = true;
+      var motivo = isScript ? "falha ao carregar o módulo do jogo" : String(e.message || "");
+      if (typeof window.gpisTrack === "function") window.gpisTrack("jogo-erro", { motivo: motivo.slice(0, 80) });
+    }, true);
+  </script>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {

@@ -239,10 +239,11 @@ function track(name, data) {
   } catch (e) { /* la medición nunca debe romper el juego */ }
 }
 
-let errorTracked = false;
+// La marca es compartida con el script de index.html, que registra los errores aunque
+// el módulo no llegue a ejecutarse: así cada visita cuenta como máximo un jogo-erro.
 function trackError(message) {
-  if (errorTracked) return;
-  errorTracked = true;
+  if (window.__gpisJogoErro) return;
+  window.__gpisJogoErro = true;
   track("jogo-erro", { motivo: String(message || "").slice(0, 80) });
 }
 

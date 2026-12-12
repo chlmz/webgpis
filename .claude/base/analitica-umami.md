@@ -33,7 +33,7 @@ Medición agregada de visitas. Sin cookies, sin banner, sin publicidad y sin seg
 
 Ninguno envía nombre, texto ni identificador. El origen de cada visita (red social, enlace, etiqueta UTM) sale de la página vista de `/vila-estrelada/`. Si se comparte el juego en una red, usar el enlace con UTM, por ejemplo `https://gpisresearch.org/vila-estrelada/?utm_source=instagram&utm_medium=story&utm_campaign=noite_estrelada`.
 
-`assets/js/analytics.js` expone `window.gpisTrack(nombre, datos)`: guarda los eventos (hasta 50) si Umami aún no cargó y los envía cuando llega; si la analítica está desactivada o bloqueada no hace nada. El juego lo usa y registra sus errores antes de crear el renderer, así que también cuenta el fallo por falta de WebGL.
+`assets/js/analytics.js` expone `window.gpisTrack(nombre, datos)`: guarda los eventos (hasta 50) si Umami aún no cargó y los envía cuando llega; si la analítica está desactivada o bloqueada no hace nada. El juego lo usa. Los errores se registran como máximo una vez por visita desde dos puntos que comparten la marca `window.__gpisJogoErro`: un script pequeño en `vila-estrelada/index.html`, antes del módulo, que cuenta también cuando el módulo ni siquiera se ejecuta (navegador sin *import maps*, como iOS anterior a 16.4, o fallo al descargar three.js), y el propio `game.js`, que registra su listener antes de crear el renderer (falta de WebGL).
 
 Cada evento lleva solo la página donde ocurrió. Nunca se envía el texto del mensaje de WhatsApp ni parámetros de la URL.
 
